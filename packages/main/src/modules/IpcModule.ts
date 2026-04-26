@@ -68,6 +68,17 @@ class IpcModule implements AppModule {
       const result = await dialog.showOpenDialog(win!, { properties: ['openFile'], filters })
       return result.canceled ? null : result.filePaths[0]
     })
+
+    // ── Read local file as bytes (renderer can't access file:// directly) ──
+    ipcMain.handle('file:read', async (_e, filePath: string) => {
+      const { readFileSync } = await import('node:fs')
+      const nodeBuf = readFileSync(filePath)
+      // Copy into a fresh ArrayBuffer — Node Buffers share backing store,
+      // and Electron IPC transfers (neuters) the original
+      const copy = new ArrayBuffer(nodeBuf.byteLength)
+      new Uint8Array(copy).set(nodeBuf)
+      return copy
+    })
   }
 }
 

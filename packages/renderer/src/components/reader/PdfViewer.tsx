@@ -1,24 +1,34 @@
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 import { Document, Page, pdfjs } from 'react-pdf'
 import 'react-pdf/dist/Page/TextLayer.css'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 import type { Document as Doc } from '../../types/index.js'
-
-pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-  'pdfjs-dist/build/pdf.worker.min.mjs',
-  import.meta.url,
-).toString()
+// Worker is copied to public/ to ensure version match with react-pdf's bundled pdfjs-dist
+pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs'
 
 interface Props { doc: Doc; onTextSelected: (t: string) => void }
 
 export function PdfViewer({ doc, onTextSelected }: Props) {
   const [numPages, setNumPages] = useState(0)
+  const [fileUrl, setFileUrl] = useState<string | null>(null)
   const [page, setPage] = useState(() => {
     if (!doc.readingPositionJson) return 1
-    const pos = JSON.parse(doc.readingPositionJson)
-    return pos.type === 'pdf' ? pos.page : 1
+    try { const p = JSON.parse(doc.readingPositionJson); return p.type === 'pdf' ? p.page : 1 } catch { return 1 }
   })
   const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!doc.storedPath) return
+    let blobUrl: string | null = null
+    window.electronAPI.readFile(doc.storedPath)
+      .then(buf => {
+        const blob = new Blob([buf], { type: 'application/pdf' })
+        blobUrl = URL.createObjectURL(blob)
+        setFileUrl(blobUrl)
+      })
+      .catch(err => console.error('Failed to read PDF:', err))
+    return () => { if (blobUrl) URL.revokeObjectURL(blobUrl) }
+  }, [doc.storedPath])
 
   const handleMouseUp = useCallback(() => {
     const text = window.getSelection()?.toString().trim() ?? ''
@@ -31,6 +41,8 @@ export function PdfViewer({ doc, onTextSelected }: Props) {
     window.electronAPI.updatePosition(doc.id, { type: 'pdf', page: p, scrollTop: 0 }).catch(() => {})
   }
 
+  if (!fileUrl) return <div style={{ padding: 24, color: 'var(--text-muted)' }}>Loading PDF…</div>
+
   return (
     <div className="pdf-viewer" onMouseUp={handleMouseUp}>
       <div className="pdf-controls">
@@ -40,8 +52,9 @@ export function PdfViewer({ doc, onTextSelected }: Props) {
       </div>
       <div className="pdf-canvas-wrap" ref={containerRef}>
         <Document
-          file={doc.storedPath}
+          file={fileUrl}
           onLoadSuccess={({ numPages }) => setNumPages(numPages)}
+          onLoadError={e => console.error('PDF load error:', e)}
         >
           <Page
             pageNumber={page}
