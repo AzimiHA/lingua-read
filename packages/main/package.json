@@ -14,10 +14,20 @@
   "dependencies": {
     "@app/preload": "*",
     "@app/renderer": "*",
-    "electron-updater": "6.8.3"
+    "@google-cloud/text-to-speech": "^6.4.0",
+    "better-sqlite3": "^12.9.0",
+    "electron-updater": "6.8.3",
+    "microsoft-cognitiveservices-speech-sdk": "^1.49.0",
+    "openai": "^6.34.0",
+    "pdf-parse": "^2.4.5",
+    "uuid": "^14.0.0"
   },
   "devDependencies": {
     "@app/electron-versions": "*",
+    "@electron/rebuild": "^4.0.4",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/pdf-parse": "^1.1.5",
+    "@types/uuid": "^11.0.0",
     "electron-devtools-installer": "4.0.0",
     "typescript": "6.0.2",
     "vite": "8.0.3"
