@@ -49,6 +49,7 @@ export interface ElectronAPI {
   synthesize: (req: TTSSynthesisRequest) => Promise<TTSSynthesisResult>
   listVoices: (engine: TTSEngine, language: string) => Promise<VoiceOption[]>
   openFileDialog: (filters: Array<{ name: string; extensions: string[] }>) => Promise<string | null>
+  readFile: (filePath: string) => Promise<ArrayBuffer>
   onWebviewSelection: (cb: (text: string) => void) => () => void
 }
 

@@ -30,6 +30,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   // File
   openFileDialog: (filters: Array<{name: string; extensions: string[]}>) => ipcRenderer.invoke('file:open-dialog', filters),
+  readFile: (filePath: string) => ipcRenderer.invoke('file:read', filePath),
 
   // Webview selection events
   onWebviewSelection: (cb: (text: string) => void) => {
