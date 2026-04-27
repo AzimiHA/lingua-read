@@ -1,9 +1,18 @@
 export type DocumentType = 'pdf' | 'epub' | 'url'
 export type Language = 'fa-IR' | 'en-US' | 'mixed'
-export type TTSEngine = 'google' | 'azure' | 'openai'
+export type TTSEngine = 'google' | 'azure' | 'openai' | 'gemini'
+export type OCREngine = 'tesseract' | 'google' | 'azure'
 export type ReaderTheme = 'light' | 'dark' | 'sepia'
 export type SortBy = 'addedAt' | 'lastOpenedAt' | 'title'
 export type SortDir = 'asc' | 'desc'
+
+export interface TtsWord {
+  word: string
+  startMs: number
+  endMs: number
+}
+
+export type TtsCacheStatus = 'exact' | 'sliced' | 'new'
 
 export interface Document {
   id: string
@@ -29,10 +38,12 @@ export interface TTSConfig {
   voiceId: string
   speed: number
   pitch: number
+  googleModel?: string   // e.g. 'chirp-hd', 'chirp', 'studio', or '' for Standard/WaveNet/Neural2
 }
 
 export interface AppSettings {
   tts: TTSConfig
+  ocr: { engine: OCREngine }
   apiKeys: {
     google: string
     azure: string
@@ -56,4 +67,5 @@ export interface VoiceOption {
 export interface TTSSynthesisRequest {
   text: string
   config: TTSConfig
+  force?: boolean
 }

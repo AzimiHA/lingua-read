@@ -25,12 +25,18 @@ contextBridge.exposeInMainWorld('electronAPI', {
   setApiKey: (engine: string, key: string, extra?: Record<string, string>) => ipcRenderer.invoke('settings:set-api-key', {engine, key, extra}),
 
   // TTS
-  synthesize: (req: unknown) => ipcRenderer.invoke('tts:synthesize', req),
+  synthesize: (req: unknown, force?: boolean) => ipcRenderer.invoke('tts:synthesize', { ...(req as object), force }),
   listVoices: (engine: string, language: string) => ipcRenderer.invoke('tts:list-voices', {engine, language}),
 
   // File
   openFileDialog: (filters: Array<{name: string; extensions: string[]}>) => ipcRenderer.invoke('file:open-dialog', filters),
   readFile: (filePath: string) => ipcRenderer.invoke('file:read', filePath),
+
+  // OCR
+  ocrPage: (imageBase64: string, docId: string, page: number, language: string, engine: string, force?: boolean) =>
+    ipcRenderer.invoke('ocr:process-page', { imageBase64, docId, page, language, engine, force }),
+  ocrUpdateCache: (docId: string, page: number, markdown: string) =>
+    ipcRenderer.invoke('ocr:update-cache', { docId, page, markdown }),
 
   // Webview selection events
   onWebviewSelection: (cb: (text: string) => void) => {

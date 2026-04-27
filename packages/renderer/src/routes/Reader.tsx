@@ -10,9 +10,12 @@ export function Reader() {
   const navigate = useNavigate()
   const currentDoc = useAppStore(s => s.currentDoc)
   const [selectedText, setSelectedText] = useState('')
+  const [ocrProcessing, setOcrProcessing] = useState(false)
 
-  const onText = useCallback((t: string) => setSelectedText(t), [])
-  const dismiss = useCallback(() => setSelectedText(''), [])
+  const onText    = useCallback((t: string) => setSelectedText(t), [])
+  const dismiss   = useCallback(() => setSelectedText(''), [])
+  const ocrStart  = useCallback(() => setOcrProcessing(true), [])
+  const ocrEnd    = useCallback(() => setOcrProcessing(false), [])
 
   if (!currentDoc) return (
     <div className="reader-empty">
@@ -30,11 +33,13 @@ export function Reader() {
         <span className="reader-title">{currentDoc.title}</span>
       </div>
       <div className="reader-body">
-        {currentDoc.type === 'pdf'  && <PdfViewer  doc={currentDoc} onTextSelected={onText} />}
+        {currentDoc.type === 'pdf'  && <PdfViewer  doc={currentDoc} onTextSelected={onText} onOcrStart={ocrStart} onOcrEnd={ocrEnd} />}
         {currentDoc.type === 'epub' && <EpubViewer doc={currentDoc} onTextSelected={onText} />}
         {currentDoc.type === 'url'  && <WebViewer  doc={currentDoc} onTextSelected={onText} />}
       </div>
-      {selectedText && <SelectionToolbar text={selectedText} onDismiss={dismiss} />}
+      {(selectedText || ocrProcessing) && (
+        <SelectionToolbar text={selectedText} isOcrProcessing={ocrProcessing} onDismiss={dismiss} />
+      )}
     </div>
   )
 }

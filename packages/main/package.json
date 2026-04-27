@@ -20,6 +20,7 @@
     "microsoft-cognitiveservices-speech-sdk": "^1.49.0",
     "openai": "^6.34.0",
     "pdf-parse": "^2.4.5",
+    "tesseract.js": "^7.0.0",
     "uuid": "^14.0.0"
   },
   "devDependencies": {

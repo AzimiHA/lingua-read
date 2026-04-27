@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAppStore } from '../store/appStore.js'
-import type { TTSEngine, AppSettings } from '../types/index.js'
+import type { TTSEngine, OCREngine, AppSettings } from '../types/index.js'
 
 export function Settings() {
   const { settings, setSettings } = useAppStore()
@@ -46,7 +46,8 @@ export function Settings() {
           <label>Engine</label>
           <select value={settings.tts.engine} onChange={e => patch({ engine: e.target.value as TTSEngine })}>
             <option value="openai">OpenAI</option>
-            <option value="google">Google Cloud</option>
+            <option value="gemini">Gemini (Google)</option>
+            <option value="google">Google Cloud TTS</option>
             <option value="azure">Azure</option>
           </select>
         </div>
@@ -60,10 +61,31 @@ export function Settings() {
         <div className="field-row">
           <label>Voice</label>
           <select value={settings.tts.voiceId} onChange={e => patch({ voiceId: e.target.value })}>
-            {voices.length === 0 && <option value={settings.tts.voiceId}>{settings.tts.voiceId}</option>}
+            {voices.length === 0 && <option value={settings.tts.voiceId}>{settings.tts.voiceId || '(none loaded)'}</option>}
             {voices.map(v => <option key={v.id} value={v.id}>{v.displayName}</option>)}
           </select>
+          <button className="btn btn-secondary btn-sm" onClick={() => loadVoices(settings.tts.engine, settings.tts.language)}>↺</button>
         </div>
+        <div className="field-row">
+          <label>Voice ID (manual)</label>
+          <input
+            type="text"
+            placeholder="e.g. fa-IR-Wavenet-A"
+            value={settings.tts.voiceId}
+            onChange={e => patch({ voiceId: e.target.value })}
+          />
+        </div>
+        {settings.tts.engine === 'google' && (
+          <div className="field-row">
+            <label>Google model</label>
+            <select value={settings.tts.googleModel ?? ''} onChange={e => patch({ googleModel: e.target.value })}>
+              <option value="">None (Standard / WaveNet / Neural2)</option>
+              <option value="chirp-hd">chirp-hd (named voices: Sulafat, Aoede…)</option>
+              <option value="chirp">chirp</option>
+              <option value="studio">studio</option>
+            </select>
+          </div>
+        )}
         <div className="field-row">
           <label>Speed ({settings.tts.speed.toFixed(1)}x)</label>
           <input type="range" min="0.5" max="2" step="0.1" value={settings.tts.speed} onChange={e => patch({ speed: parseFloat(e.target.value) })} />
@@ -83,7 +105,7 @@ export function Settings() {
           <button className="btn btn-secondary btn-sm" onClick={() => saveKey('openai', keys.openai)}>Save</button>
         </div>
         <div className="field-row">
-          <label>Google Cloud</label>
+          <label>Google / Gemini</label>
           <input type="password" placeholder="AIza…" value={keys.google} onChange={e => setKeys(k => ({ ...k, google: e.target.value }))} />
           <button className="btn btn-secondary btn-sm" onClick={() => saveKey('google', keys.google)}>Save</button>
         </div>
@@ -97,6 +119,26 @@ export function Settings() {
           <button className="btn btn-secondary btn-sm" onClick={() => saveKey('azure', keys.azure, { azureRegion: keys.azureRegion })}>Save</button>
         </div>
         {saved && <p className="save-ok">✓ Saved</p>}
+      </section>
+
+      <section className="settings-section">
+        <h2>OCR Engine</h2>
+        <p className="settings-note">Used when reading the Text view of a PDF. Tesseract runs locally (free). Google/Azure use your existing API keys.</p>
+        <div className="field-row">
+          <label>Engine</label>
+          <select
+            value={settings.ocr?.engine ?? 'tesseract'}
+            onChange={e => {
+              const updated = { ...settings, ocr: { engine: e.target.value as OCREngine } }
+              setSettings(updated)
+              window.electronAPI.updateSettings({ ocr: updated.ocr })
+            }}
+          >
+            <option value="tesseract">Tesseract (local, free)</option>
+            <option value="google">Google Cloud Vision</option>
+            <option value="azure">Azure Computer Vision</option>
+          </select>
+        </div>
       </section>
 
       <section className="settings-section">

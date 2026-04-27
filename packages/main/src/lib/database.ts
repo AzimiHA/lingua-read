@@ -27,6 +27,27 @@ export function initDb(app: App): void {
       reading_position  TEXT
     );
     CREATE INDEX IF NOT EXISTS idx_docs_last_opened ON documents(last_opened_at DESC);
+
+    CREATE TABLE IF NOT EXISTS ocr_cache (
+      doc_id     TEXT NOT NULL,
+      page       INTEGER NOT NULL,
+      lang       TEXT NOT NULL,
+      markdown   TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      PRIMARY KEY (doc_id, page)
+    );
+
+    CREATE TABLE IF NOT EXISTS tts_cache (
+      hash       TEXT PRIMARY KEY,
+      text       TEXT NOT NULL,
+      engine     TEXT NOT NULL,
+      voice_id   TEXT NOT NULL,
+      audio_blob BLOB NOT NULL,
+      mime_type  TEXT NOT NULL,
+      words_json TEXT,
+      created_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_tts_engine_voice ON tts_cache(engine, voice_id);
   `)
 }
 
