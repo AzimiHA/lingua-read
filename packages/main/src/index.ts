@@ -1,5 +1,8 @@
+import {app} from 'electron';
 import type {AppInitConfig} from './AppInitConfig.js';
 import {createModuleRunner} from './ModuleRunner.js';
+
+app.setName('LinguaRead');
 import {disallowMultipleAppInstance} from './modules/SingleInstanceApp.js';
 import {createWindowManagerModule} from './modules/WindowManager.js';
 import {terminateAppOnLastWindowClose} from './modules/ApplicationTerminatorOnLastWindowClose.js';
