@@ -1,7 +1,7 @@
 export type DocumentType = 'pdf' | 'epub' | 'url'
 export type Language = 'fa-IR' | 'en-US' | 'mixed'
 export type TTSEngine = 'google' | 'azure' | 'openai' | 'gemini'
-export type OCREngine = 'tesseract' | 'google' | 'azure'
+export type OCREngine = 'tesseract' | 'google' | 'azure' | 'openai'
 export type ReaderTheme = 'light' | 'dark' | 'sepia'
 export type SortBy = 'addedAt' | 'lastOpenedAt' | 'title'
 export type SortDir = 'asc' | 'desc'
@@ -33,6 +33,7 @@ export interface TTSConfig {
 export interface AppSettings {
   tts: TTSConfig
   ocr: { engine: OCREngine }
+  whisperAlignment: boolean
   apiKeys: { google: string; azure: string; azureRegion: string; openai: string }
   reader: { fontSize: number; lineHeight: number; theme: ReaderTheme }
 }

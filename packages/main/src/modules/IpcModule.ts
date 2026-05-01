@@ -8,6 +8,7 @@ import { initSettings, getSettings, updateSettings, setApiKey, getDecryptedKey }
 import { listDocuments, getDocument, touchLastOpened, importFile, importUrl, deleteDocument, updateReadingPosition } from '../lib/library.js'
 import { synthesize, listVoices } from '../lib/tts.js'
 import { sliceWav } from '../lib/wav-slice.js'
+import { alignWithWhisper } from '../lib/whisper-align.js'
 import { createOcrService } from '../lib/ocr/OcrFactory.js'
 import type { SortBy, SortDir, ReadingPosition, TTSSynthesisRequest, TtsWord, Language } from '../lib/types.js'
 
@@ -124,12 +125,25 @@ class IpcModule implements AppModule {
       }
 
       // 3. Synthesize fresh
-      const { buffer, mimeType, words } = await synthesize(req.config.engine, {
+      const { buffer, mimeType, words: nativeWords } = await synthesize(req.config.engine, {
         text: req.text, voiceId: req.config.voiceId, language: req.config.language,
         speed: req.config.speed, pitch: req.config.pitch, apiKey,
         azureRegion: settings.apiKeys.azureRegion,
         googleModel: req.config.googleModel,
       })
+
+      // Whisper alignment: run if enabled and the engine didn't provide native timestamps
+      let words = nativeWords
+      if (!words && settings.whisperAlignment) {
+        const openaiKey = getDecryptedKey('openai')
+        if (openaiKey) {
+          try {
+            words = await alignWithWhisper(buffer, req.text, openaiKey, mimeType)
+          } catch (e) {
+            console.error('Whisper alignment failed:', e)
+          }
+        }
+      }
 
       db.prepare(
         'INSERT OR REPLACE INTO tts_cache (hash,text,engine,voice_id,audio_blob,mime_type,words_json,created_at) VALUES (?,?,?,?,?,?,?,?)'

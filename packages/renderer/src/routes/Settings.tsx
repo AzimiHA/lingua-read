@@ -122,6 +122,26 @@ export function Settings() {
       </section>
 
       <section className="settings-section">
+        <h2>Word Alignment</h2>
+        <p className="settings-note">After each new synthesis, sends the audio to OpenAI Whisper to get word-level timestamps. Enables word-by-word highlighting for every TTS engine, including Gemini. Requires an OpenAI API key. Adds ~2 s per new sentence (cached results are instant).</p>
+        <div className="field-row">
+          <label>Whisper alignment</label>
+          <label className="toggle">
+            <input
+              type="checkbox"
+              checked={settings.whisperAlignment ?? false}
+              onChange={e => {
+                const updated = { ...settings, whisperAlignment: e.target.checked }
+                setSettings(updated)
+                window.electronAPI.updateSettings({ whisperAlignment: updated.whisperAlignment })
+              }}
+            />
+            <span className="toggle-track" />
+          </label>
+        </div>
+      </section>
+
+      <section className="settings-section">
         <h2>OCR Engine</h2>
         <p className="settings-note">Used when reading the Text view of a PDF. Tesseract runs locally (free). Google/Azure use your existing API keys.</p>
         <div className="field-row">
@@ -135,6 +155,7 @@ export function Settings() {
             }}
           >
             <option value="tesseract">Tesseract (local, free)</option>
+            <option value="openai">OpenAI GPT-4o Vision</option>
             <option value="google">Google Cloud Vision</option>
             <option value="azure">Azure Computer Vision</option>
           </select>

@@ -60,8 +60,8 @@ export function SelectionToolbar({ text, isOcrProcessing, onDismiss }: Props) {
           <button className="btn btn-primary btn-sm" onClick={() => speak(text)}>▶ Speak</button>
         )}
 
-        {ttsSource === 'sliced' && !isLoading && (
-          <button className="btn btn-secondary btn-sm" onClick={() => speak(text, { force: true })} title="Re-synthesize for better prosody">↺</button>
+        {ttsSource != null && !isLoading && !active && (
+          <button className="btn btn-secondary btn-sm" onClick={() => speak(text, { force: true })} title="Re-synthesize (bypass cache)">↺</button>
         )}
 
         {(active || isLoading) && (

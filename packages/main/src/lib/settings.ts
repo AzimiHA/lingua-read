@@ -5,6 +5,7 @@ import type { AppSettings } from './types.js'
 const DEFAULT: AppSettings = {
   tts: { engine: 'openai', language: 'fa-IR', voiceId: 'alloy', speed: 1.0, pitch: 0 },
   ocr: { engine: 'tesseract' },
+  whisperAlignment: false,
   apiKeys: { google: '', azure: '', azureRegion: 'eastus', openai: '' },
   reader: { fontSize: 16, lineHeight: 1.6, theme: 'light' },
 }

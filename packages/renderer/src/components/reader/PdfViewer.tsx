@@ -30,9 +30,11 @@ export function PdfViewer({ doc, onTextSelected, onOcrStart, onOcrEnd }: Props) 
     try { const p = JSON.parse(doc.readingPositionJson); return p.type === 'pdf' ? p.page : 1 } catch { return 1 }
   })
   const canvasWrapRef    = useRef<HTMLDivElement>(null)
-  const settings         = useAppStore(s => s.settings)
-  const currentWordIndex = useAppStore(s => s.currentWordIndex)
-  const addToast         = useAppStore(s => s.addToast)
+  const settings              = useAppStore(s => s.settings)
+  const currentWordIndex      = useAppStore(s => s.currentWordIndex)
+  const selectionWordOffset   = useAppStore(s => s.selectionWordOffset)
+  const setSelectionWordOffset = useAppStore(s => s.setSelectionWordOffset)
+  const addToast              = useAppStore(s => s.addToast)
 
   useEffect(() => {
     if (!doc.storedPath) return
@@ -137,8 +139,17 @@ export function PdfViewer({ doc, onTextSelected, onOcrStart, onOcrEnd }: Props) 
   const handleTextMouseUp = useCallback(() => {
     if (isEditing) return
     const text = window.getSelection()?.toString().trim() ?? ''
-    if (text) onTextSelected(text)
-  }, [onTextSelected, isEditing])
+    if (!text) return
+    // Compute where this selection starts in the full page word list
+    if (ocrText) {
+      const charIdx = ocrText.indexOf(text.trim())
+      if (charIdx >= 0) {
+        const before = ocrText.slice(0, charIdx).trim()
+        setSelectionWordOffset(before ? before.split(/\s+/).length : 0)
+      }
+    }
+    onTextSelected(text)
+  }, [onTextSelected, isEditing, ocrText, setSelectionWordOffset])
 
   const go = (delta: number) => {
     const p = Math.max(1, Math.min(numPages, page + delta))
@@ -150,9 +161,8 @@ export function PdfViewer({ doc, onTextSelected, onOcrStart, onOcrEnd }: Props) 
 
   const showPdf  = view === 'pdf'  || view === 'split'
   const showText = view === 'text' || view === 'split'
-  const showTesseractWarning = view !== 'pdf'
-    && (settings?.ocr?.engine ?? 'tesseract') === 'tesseract'
-    && doc.language === 'fa-IR'
+  const ocrEngine = settings?.ocr?.engine ?? 'tesseract'
+  const showTesseractWarning = view !== 'pdf' && ocrEngine === 'tesseract' && doc.language === 'fa-IR'
 
   return (
     <div className="pdf-viewer">
@@ -231,8 +241,9 @@ export function PdfViewer({ doc, onTextSelected, onOcrStart, onOcrEnd }: Props) 
                   <p key={li}>
                     {line.split(/\s+/).filter(Boolean).map((word, wi) => {
                       const globalIdx = ocrText.split('\n').slice(0, li).join('\n').split(/\s+/).filter(Boolean).length + wi
+                      const isActive = currentWordIndex >= 0 && globalIdx === selectionWordOffset + currentWordIndex
                       return (
-                        <span key={wi} className={globalIdx === currentWordIndex ? 'word-active' : ''}>{word}{' '}</span>
+                        <span key={wi} className={isActive ? 'word-active' : ''}>{word}{' '}</span>
                       )
                     })}
                   </p>

@@ -18,6 +18,7 @@ interface AppStore {
   audioDuration: number
   audioProgress: number
   currentWordIndex: number
+  selectionWordOffset: number
   ttsSource: TtsCacheStatus | null
   toasts: Toast[]
 
@@ -30,6 +31,7 @@ interface AppStore {
   setIsPaused: (v: boolean) => void
   setAudio: (duration: number, progress: number) => void
   setCurrentWordIndex: (i: number) => void
+  setSelectionWordOffset: (n: number) => void
   setTtsSource: (s: TtsCacheStatus | null) => void
   addToast: (message: string, type?: Toast['type']) => void
   removeToast: (id: string) => void
@@ -47,6 +49,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
   audioDuration: 0,
   audioProgress: 0,
   currentWordIndex: -1,
+  selectionWordOffset: 0,
   ttsSource: null,
   toasts: [],
 
@@ -59,6 +62,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
   setIsPaused: isPaused => set({ isPaused }),
   setAudio: (audioDuration, audioProgress) => set({ audioDuration, audioProgress }),
   setCurrentWordIndex: currentWordIndex => set({ currentWordIndex }),
+  setSelectionWordOffset: selectionWordOffset => set({ selectionWordOffset }),
   setTtsSource: ttsSource => set({ ttsSource }),
   addToast: (message, type = 'error') => {
     const id = Math.random().toString(36).slice(2)
