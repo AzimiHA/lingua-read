@@ -14,7 +14,7 @@
   "dependencies": {
     "@app/preload": "*",
     "@app/renderer": "*",
-    "@google-cloud/text-to-speech": "^6.4.0",
+    "@google-cloud/text-to-speech": "^6.4.1",
     "better-sqlite3": "^12.9.0",
     "electron-updater": "6.8.3",
     "microsoft-cognitiveservices-speech-sdk": "^1.49.0",
